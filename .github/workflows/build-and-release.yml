@@ -338,7 +338,7 @@ jobs:
         shell: bash
         run: |
           cd backend/dist
-          tar -xf *.zip
+          unzip -o *.zip
           rm *.zip
           ls -l
 
@@ -346,7 +346,7 @@ jobs:
         shell: bash
         run: |
           cd sync-microservice/dist
-          tar -xf *.zip
+          unzip -o *.zip
           rm *.zip
           ls -l
       - name: Copy utils folder
