@@ -334,29 +334,43 @@ jobs:
           name: ${{ matrix.sync-artifact }}
           path: sync-microservice/dist
 
-      - name: Extract server files
+      - name: Extract server files (Unix)
+        if: matrix.platform != 'windows-latest'
         shell: bash
         run: |
           cd backend/dist
-          if command -v unzip >/dev/null 2>&1; then
-            unzip -o *.zip
-          else
-            tar -xf *.zip
-          fi
+          unzip -o *.zip
           rm *.zip
           ls -l
 
-      - name: Extract sync microservice files
+      - name: Extract server files (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          Get-ChildItem backend/dist/*.zip | ForEach-Object {
+            Expand-Archive -LiteralPath $_.FullName -DestinationPath backend/dist -Force
+            Remove-Item -LiteralPath $_.FullName
+          }
+          Get-ChildItem backend/dist
+
+      - name: Extract sync microservice files (Unix)
+        if: matrix.platform != 'windows-latest'
         shell: bash
         run: |
           cd sync-microservice/dist
-          if command -v unzip >/dev/null 2>&1; then
-            unzip -o *.zip
-          else
-            tar -xf *.zip
-          fi
+          unzip -o *.zip
           rm *.zip
           ls -l
+
+      - name: Extract sync microservice files (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          Get-ChildItem sync-microservice/dist/*.zip | ForEach-Object {
+            Expand-Archive -LiteralPath $_.FullName -DestinationPath sync-microservice/dist -Force
+            Remove-Item -LiteralPath $_.FullName
+          }
+          Get-ChildItem sync-microservice/dist
       - name: Copy utils folder
         shell: bash
         run: |
