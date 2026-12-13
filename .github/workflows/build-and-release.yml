@@ -335,6 +335,7 @@ jobs:
           path: sync-microservice/dist
 
       - name: Extract server files
+        if: matrix.platform != 'windows-latest'
         shell: bash
         run: |
           cd backend/dist
@@ -342,13 +343,33 @@ jobs:
           rm *.zip
           ls -l
 
+      - name: Extract server files (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem backend/dist -Filter *.zip
+          Expand-Archive -Path $archive.FullName -DestinationPath backend/dist -Force
+          Remove-Item $archive.FullName
+          Get-ChildItem backend/dist
+
       - name: Extract sync microservice files
+        if: matrix.platform != 'windows-latest'
         shell: bash
         run: |
           cd sync-microservice/dist
           unzip -o *.zip
           rm *.zip
           ls -l
+
+      - name: Extract sync microservice files (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem sync-microservice/dist -Filter *.zip
+          Expand-Archive -Path $archive.FullName -DestinationPath sync-microservice/dist -Force
+          Remove-Item $archive.FullName
+          Get-ChildItem sync-microservice/dist
+
       - name: Copy utils folder
         shell: bash
         run: |
