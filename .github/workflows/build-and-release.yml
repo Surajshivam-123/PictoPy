@@ -338,7 +338,11 @@ jobs:
         shell: bash
         run: |
           cd backend/dist
-          unzip -o *.zip
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -o *.zip
+          else
+            tar -xf *.zip
+          fi
           rm *.zip
           ls -l
 
@@ -346,7 +350,11 @@ jobs:
         shell: bash
         run: |
           cd sync-microservice/dist
-          unzip -o *.zip
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -o *.zip
+          else
+            tar -xf *.zip
+          fi
           rm *.zip
           ls -l
       - name: Copy utils folder
@@ -383,6 +391,7 @@ jobs:
         with:
           projectPath: ./frontend
           tagName: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+          releaseName: ${{ github.event.release.tag_name || github.event.inputs.tag }}
           includeUpdaterJson: true
           releaseId: ${{ github.event.release.id || '' }}
           releaseDraft: false
